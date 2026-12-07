@@ -1,0 +1,21 @@
+# Optional override: build runtime images from locally packaged Maven JARs.
+# Use: bash scripts/deploy-local-cached.sh
+services:
+  beneficiary-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime
+  transfer-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime
+  chat-bot-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime
+  discovery-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime
+  gateway-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime
+  config-service:
+    build:
+      dockerfile: docker/Dockerfile.runtime

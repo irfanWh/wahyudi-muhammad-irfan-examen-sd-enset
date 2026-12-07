@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1.7
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+ARG MODULE
+
+COPY pom.xml ./
+COPY beneficiary-service/pom.xml beneficiary-service/pom.xml
+COPY transfer-service/pom.xml transfer-service/pom.xml
+COPY chat-bot-service/pom.xml chat-bot-service/pom.xml
+COPY discovery-service/pom.xml discovery-service/pom.xml
+COPY gateway-service/pom.xml gateway-service/pom.xml
+COPY config-service/pom.xml config-service/pom.xml
+
+COPY beneficiary-service/src beneficiary-service/src
+COPY transfer-service/src transfer-service/src
+COPY chat-bot-service/src chat-bot-service/src
+COPY discovery-service/src discovery-service/src
+COPY gateway-service/src gateway-service/src
+COPY config-service/src config-service/src
+
+RUN --mount=type=cache,target=/root/.m2,sharing=locked \
+    mvn -B -ntp -pl "${MODULE}" -am -DskipTests package \
+    && cp "${MODULE}/target/${MODULE}-0.0.1-SNAPSHOT.jar" /tmp/service.jar
+
+FROM eclipse-temurin:21-jre-alpine
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -Dfile.encoding=UTF-8"
+WORKDIR /app
+RUN addgroup -S banking && adduser -S -G banking banking \
+    && mkdir -p /app/data && chown -R banking:banking /app
+COPY --from=build --chown=banking:banking /tmp/service.jar /app/service.jar
+USER banking
+EXPOSE 8081 8082 8083 8761 8888 9999
+ENTRYPOINT ["java", "-jar", "/app/service.jar"]

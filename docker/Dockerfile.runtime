@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1.7
+# Optional fast local mode: package JARs on the host, containerize the artifacts.
+FROM eclipse-temurin:21-jre-alpine
+ARG MODULE
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -Dfile.encoding=UTF-8"
+WORKDIR /app
+RUN addgroup -S banking && adduser -S -G banking banking \
+    && mkdir -p /app/data && chown -R banking:banking /app
+COPY --chown=banking:banking docker/.runtime-dist/${MODULE}.jar /app/service.jar
+USER banking
+EXPOSE 8081 8082 8083 8761 8888 9999
+ENTRYPOINT ["java", "-jar", "/app/service.jar"]

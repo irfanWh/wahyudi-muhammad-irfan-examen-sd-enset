@@ -2,6 +2,7 @@ package ma.enset.beneficiaryservice.controllers;
 
 import java.util.List;
 import ma.enset.beneficiaryservice.dto.BeneficiaryResponse;
+import ma.enset.beneficiaryservice.dto.BeneficiariesResponse;
 import ma.enset.beneficiaryservice.queries.GetAllBeneficiariesQuery;
 import ma.enset.beneficiaryservice.queries.GetBeneficiaryByIdQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
@@ -24,7 +25,7 @@ public class BeneficiaryQueryController {
     @GetMapping
     public List<BeneficiaryResponse> all() {
         return queryGateway.query(new GetAllBeneficiariesQuery(),
-                ResponseTypes.multipleInstancesOf(BeneficiaryResponse.class)).join();
+                ResponseTypes.instanceOf(BeneficiariesResponse.class)).join().items();
     }
 
     @GetMapping("/{id}")

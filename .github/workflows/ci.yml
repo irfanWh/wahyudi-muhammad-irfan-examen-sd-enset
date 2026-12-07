@@ -1,0 +1,87 @@
+name: Build, tests and Docker smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enset-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Maven | Java 21
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Test all six Spring services
+        run: mvn -B -ntp verify
+
+  frontend:
+    name: React | Node 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Test and bundle React
+        run: npm run check
+
+  containers:
+    name: Docker images | Compose | API smoke
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate Compose services
+        run: docker compose -f compose.yaml config --quiet
+      - name: Build all seven application images
+        run: docker compose -f compose.yaml build
+      - name: Start Axon Server and the application stack
+        run: docker compose -f compose.yaml up -d --no-build --wait --wait-timeout 600
+      - name: Verify NGINX, Gateway, service queries and MCP discovery
+        run: python3 scripts/smoke_compose.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install browser test runner
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: Validate real CQRS commands and frontend in Chrome
+        env:
+          RUN_REAL_E2E: 'true'
+          UI_URL: http://127.0.0.1:5173
+        run: |
+          export CHROME_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$CHROME_EXECUTABLE_PATH"
+          node frontend/e2e/full-flow.mjs
+      - name: Service diagnostics on failure
+        if: failure()
+        run: |
+          docker compose -f compose.yaml ps -a
+          docker compose -f compose.yaml logs --no-color --tail=100
+      - name: Stop containers (preserve the CI runner only)
+        if: always()
+        run: docker compose -f compose.yaml down --remove-orphans

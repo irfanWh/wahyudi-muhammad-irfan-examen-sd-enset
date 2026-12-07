@@ -2,6 +2,7 @@ package ma.enset.beneficiaryservice.mcp;
 
 import java.util.List;
 import ma.enset.beneficiaryservice.dto.BeneficiaryResponse;
+import ma.enset.beneficiaryservice.dto.BeneficiariesResponse;
 import ma.enset.beneficiaryservice.queries.GetAllBeneficiariesQuery;
 import ma.enset.beneficiaryservice.queries.GetBeneficiaryByIdQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
@@ -20,7 +21,7 @@ public class BeneficiaryReadTools {
     @Tool(name = "list_beneficiaries", description = "Lister les bénéficiaires bancaires (lecture seule).")
     public List<BeneficiaryResponse> listBeneficiaries() {
         return queries.query(new GetAllBeneficiariesQuery(),
-                ResponseTypes.multipleInstancesOf(BeneficiaryResponse.class)).join();
+                ResponseTypes.instanceOf(BeneficiariesResponse.class)).join().items();
     }
 
     @Tool(name = "get_beneficiary_by_id",

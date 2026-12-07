@@ -2,6 +2,7 @@ package ma.enset.transferservice.queries;
 
 import java.util.List;
 import ma.enset.transferservice.dto.TransferResponse;
+import ma.enset.transferservice.dto.TransfersResponse;
 import ma.enset.transferservice.projections.TransferRepository;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.data.domain.Sort;
@@ -16,9 +17,9 @@ public class TransferQueryHandler {
     }
 
     @QueryHandler
-    public List<TransferResponse> handle(GetAllTransfersQuery query) {
-        return repository.findAll(Sort.by(Sort.Direction.DESC, "date")).stream()
-                .map(TransferResponse::from).toList();
+    public TransfersResponse handle(GetAllTransfersQuery query) {
+        return new TransfersResponse(repository.findAll(Sort.by(Sort.Direction.DESC, "date")).stream()
+                .map(TransferResponse::from).toList());
     }
 
     @QueryHandler
@@ -27,8 +28,8 @@ public class TransferQueryHandler {
     }
 
     @QueryHandler
-    public List<TransferResponse> handle(GetTransfersByStatusQuery query) {
-        return repository.findByStatusOrderByDateDesc(query.status()).stream()
-                .map(TransferResponse::from).toList();
+    public TransfersResponse handle(GetTransfersByStatusQuery query) {
+        return new TransfersResponse(repository.findByStatusOrderByDateDesc(query.status()).stream()
+                .map(TransferResponse::from).toList());
     }
 }

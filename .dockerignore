@@ -1,0 +1,18 @@
+.git
+.github
+.idea
+.DS_Store
+**/target
+**/data
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+frontend
+docs
+config-repo
+*.log
+
+# Generated host-built artifacts (not used by multi-stage Dockerfile)
+docker/.runtime-dist

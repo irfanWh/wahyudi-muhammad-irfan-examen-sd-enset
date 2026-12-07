@@ -32,9 +32,18 @@ Depuis la racine :
 ./mvnw test
 ```
 
-Les étapes 3 à 7 sont implémentées : services métier CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway, Config Server et interface React responsive.
+Les étapes 3 à 8 sont implémentées : services métier CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway, Config Server, frontend React et infrastructure Docker/CI.
 
-Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` pour les microservices et `docs/STEP-7-FRONTEND.md` + `frontend/README.md` pour React. Les captures UX sont dans `docs/screenshots/step7-*.png`. Il reste les conteneurs/CI (étape 8) et la sécurité (étape 9).
+Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` (microservices), `docs/STEP-7-FRONTEND.md` (React) et **`docs/STEP-8-DEVOPS.md`** (Docker/CI). Les captures UI sont dans `docs/screenshots/step7-*.png`. La sécurité (étape 9) reste à traiter.
+
+### Lancement Docker (étape 8)
+
+```bash
+docker compose config --quiet
+bash scripts/deploy-local.sh
+```
+
+Interface : `http://127.0.0.1:5173/` ; dashboard Axon Server : `http://127.0.0.1:8024/`. Les ports publiés sont limités à `127.0.0.1`. Le script de vérification n'effectue **aucune mutation métier** et les cinq outils MCP restent en lecture seule.
 
 ## Consignes de remise
 

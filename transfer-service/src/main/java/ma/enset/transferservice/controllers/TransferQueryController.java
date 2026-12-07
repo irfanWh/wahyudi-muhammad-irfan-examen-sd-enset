@@ -3,6 +3,7 @@ package ma.enset.transferservice.controllers;
 import java.util.List;
 import ma.enset.transferservice.domain.TransferStatus;
 import ma.enset.transferservice.dto.TransferResponse;
+import ma.enset.transferservice.dto.TransfersResponse;
 import ma.enset.transferservice.queries.GetAllTransfersQuery;
 import ma.enset.transferservice.queries.GetTransferByIdQuery;
 import ma.enset.transferservice.queries.GetTransfersByStatusQuery;
@@ -28,9 +29,9 @@ public class TransferQueryController {
     public List<TransferResponse> all(@RequestParam(required = false) TransferStatus status) {
         return status == null
                 ? queryGateway.query(new GetAllTransfersQuery(),
-                        ResponseTypes.multipleInstancesOf(TransferResponse.class)).join()
+                        ResponseTypes.instanceOf(TransfersResponse.class)).join().items()
                 : queryGateway.query(new GetTransfersByStatusQuery(status),
-                        ResponseTypes.multipleInstancesOf(TransferResponse.class)).join();
+                        ResponseTypes.instanceOf(TransfersResponse.class)).join().items();
     }
 
     @GetMapping("/{id}")

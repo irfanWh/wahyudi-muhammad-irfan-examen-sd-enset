@@ -1,0 +1,221 @@
+name: enset-banking
+
+# POC for local development: no authentication yet; host ports are loopback-only.
+# The six Java services use Eclipse Temurin 21; the React UI is served by NGINX.
+x-java-defaults: &java-defaults
+  restart: unless-stopped
+  init: true
+  networks:
+    - banking
+
+x-client-env: &client-env
+  CONFIG_SERVER_URL: http://config-service:9999
+  EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError"
+
+services:
+  axonserver:
+    image: docker.axoniq.io/axoniq/axonserver:2025.2.14
+    restart: unless-stopped
+    hostname: axonserver
+    networks:
+      - banking
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_HOSTNAME: axonserver
+      AXONIQ_AXONSERVER_INTERNAL_HOSTNAME: axonserver
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx1024m"
+    ports:
+      - "127.0.0.1:${AXON_UI_PORT:-8024}:8024"
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events
+      - axon-log:/axonserver/log
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8024/actuator/health"]
+      interval: 12s
+      timeout: 6s
+      retries: 15
+      start_period: 60s
+
+  discovery-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: discovery-service
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m"
+    ports:
+      - "127.0.0.1:${EUREKA_PORT:-8761}:8761"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8761/"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  config-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: config-service
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m"
+      CONFIG_REPO_LOCATION: /config-repo/native
+    ports:
+      - "127.0.0.1:${CONFIG_PORT:-9999}:9999"
+    volumes:
+      - ./config-repo/native:/config-repo/native:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9999/application/default"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  beneficiary-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: beneficiary-service
+    environment:
+      <<: *client-env
+      AXON_SERVER_ENABLED: "true"
+      AXON_SERVER_ADDRESS: axonserver:8124
+      BENEFICIARY_DB_URL: "jdbc:h2:file:/app/data/beneficiaries;DB_CLOSE_ON_EXIT=FALSE"
+    volumes:
+      - beneficiaries-data:/app/data
+    depends_on:
+      axonserver:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/queries/beneficiaries"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+      start_period: 60s
+
+  transfer-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: transfer-service
+    environment:
+      <<: *client-env
+      AXON_SERVER_ENABLED: "true"
+      AXON_SERVER_ADDRESS: axonserver:8124
+      TRANSFER_DB_URL: "jdbc:h2:file:/app/data/transfers;DB_CLOSE_ON_EXIT=FALSE"
+    volumes:
+      - transfers-data:/app/data
+    depends_on:
+      axonserver:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/queries/transfers"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+      start_period: 60s
+
+  chat-bot-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: chat-bot-service
+    env_file:
+      - path: ./chat-bot-service/.env.local
+        required: false
+    environment:
+      <<: *client-env
+      BENEFICIARY_MCP_URL: http://beneficiary-service:8081
+      TRANSFER_MCP_URL: http://transfer-service:8082
+    depends_on:
+      beneficiary-service:
+        condition: service_healthy
+      transfer-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/api/chat/tools"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  gateway-service:
+    <<: *java-defaults
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.spring
+      args:
+        MODULE: gateway-service
+    environment:
+      <<: *client-env
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8888}:8888"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+      beneficiary-service:
+        condition: service_healthy
+      transfer-service:
+        condition: service_healthy
+      chat-bot-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+  frontend:
+    restart: unless-stopped
+    init: true
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    networks:
+      - banking
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+
+networks:
+  banking:
+    driver: bridge
+
+volumes:
+  axon-data:
+  axon-events:
+  axon-log:
+  beneficiaries-data:
+  transfers-data:

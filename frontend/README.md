@@ -76,7 +76,7 @@ Ces captures sont de la **démonstration avec données synthétiques**, pas de v
 - Le backend applique les règles métier ; les validations frontend améliorent seulement l'UX et ne remplacent pas les contrôles de l'agrégat Axon.
 - Les projections CQRS sont asynchrones : l'interface attend brièvement la mise à jour après les commandes, puis actualise les listes.
 - Si l'API OpenAI n'est pas activée, le chatbot ne fabrique pas de réponse et indique le problème.
-- La version Docker/CI et le reverse proxy de déploiement viendront à l'étape 8.
+- La version Docker/CI est disponible à l'étape 8 : le Dockerfile de `frontend/` construit les assets React puis les sert via NGINX qui relaie `/queries`, `/commands` et `/api` à Gateway. Voir `docs/STEP-8-DEVOPS.md`.
 
 ## Structure
 

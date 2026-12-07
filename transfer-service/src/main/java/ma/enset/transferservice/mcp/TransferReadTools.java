@@ -3,6 +3,7 @@ package ma.enset.transferservice.mcp;
 import java.util.List;
 import ma.enset.transferservice.domain.TransferStatus;
 import ma.enset.transferservice.dto.TransferResponse;
+import ma.enset.transferservice.dto.TransfersResponse;
 import ma.enset.transferservice.queries.GetAllTransfersQuery;
 import ma.enset.transferservice.queries.GetTransferByIdQuery;
 import ma.enset.transferservice.queries.GetTransfersByStatusQuery;
@@ -22,7 +23,7 @@ public class TransferReadTools {
     @Tool(name = "list_transfers", description = "Lister les virements bancaires (lecture seule).")
     public List<TransferResponse> listTransfers() {
         return queries.query(new GetAllTransfersQuery(),
-                ResponseTypes.multipleInstancesOf(TransferResponse.class)).join();
+                ResponseTypes.instanceOf(TransfersResponse.class)).join().items();
     }
 
     @Tool(name = "get_transfer_by_id", description = "Lire les détails d'un virement par identifiant.")
@@ -35,6 +36,6 @@ public class TransferReadTools {
             description = "Lister les virements selon leur statut : PENDING, EXECUTED, REJECTED ou CANCELED.")
     public List<TransferResponse> listTransfersByStatus(TransferStatus status) {
         return queries.query(new GetTransfersByStatusQuery(status),
-                ResponseTypes.multipleInstancesOf(TransferResponse.class)).join();
+                ResponseTypes.instanceOf(TransfersResponse.class)).join().items();
     }
 }

@@ -13,7 +13,9 @@ const shots = path.join(root, 'docs', 'screenshots');
 const BASE_URL = process.env.UI_URL || 'http://127.0.0.1:5173';
 const browser = await chromium.launch({
   headless: true,
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath: process.env.CHROME_EXECUTABLE_PATH || (process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    : '/usr/bin/google-chrome'),
   args: ['--no-first-run', '--disable-gpu', '--disable-dev-shm-usage'],
 });
 const errors = [];

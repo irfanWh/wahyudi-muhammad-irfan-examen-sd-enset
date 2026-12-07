@@ -2,6 +2,7 @@ package ma.enset.beneficiaryservice.queries;
 
 import java.util.List;
 import ma.enset.beneficiaryservice.dto.BeneficiaryResponse;
+import ma.enset.beneficiaryservice.dto.BeneficiariesResponse;
 import ma.enset.beneficiaryservice.projections.BeneficiaryRepository;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.data.domain.Sort;
@@ -16,9 +17,9 @@ public class BeneficiaryQueryHandler {
     }
 
     @QueryHandler
-    public List<BeneficiaryResponse> handle(GetAllBeneficiariesQuery query) {
-        return repository.findAll(Sort.by("lastName", "firstName")).stream()
-                .map(BeneficiaryResponse::from).toList();
+    public BeneficiariesResponse handle(GetAllBeneficiariesQuery query) {
+        return new BeneficiariesResponse(repository.findAll(Sort.by("lastName", "firstName")).stream()
+                .map(BeneficiaryResponse::from).toList());
     }
 
     @QueryHandler
