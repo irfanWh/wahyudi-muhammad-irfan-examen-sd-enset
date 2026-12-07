@@ -1,0 +1,90 @@
+@startuml
+title Modèle de domaine global — PROVISOIRE (examen ENSET)
+skinparam classAttributeIconSize 0
+hide empty methods
+
+package "beneficiary-service" {
+  class BeneficiaryAggregate <<Axon Aggregate>> {
+    - id : String
+    - firstName : String
+    - lastName : String
+    - rib : String
+    - personType : PersonType
+  }
+
+  class Beneficiary <<JPA Read Projection>> {
+    - id : String
+    - firstName : String
+    - lastName : String
+    - rib : String
+    - personType : PersonType
+  }
+
+  enum PersonType {
+    PHYSICAL
+    LEGAL
+  }
+
+  class CreateBeneficiaryCommand <<Command>>
+  class BeneficiaryCreatedEvent <<Event>>
+  BeneficiaryAggregate ..> CreateBeneficiaryCommand : handles
+  BeneficiaryAggregate ..> BeneficiaryCreatedEvent : applies
+  BeneficiaryCreatedEvent ..> Beneficiary : projects
+  Beneficiary --> PersonType
+}
+
+package "transfer-service" {
+  class TransferAggregate <<Axon Aggregate>> {
+    - id : String
+    - beneficiaryId : String
+    - sourceRib : String
+    - amount : BigDecimal
+    - description : String
+    - date : Instant
+    - type : TransferType
+    - status : TransferStatus
+  }
+
+  class Transfer <<JPA Read Projection>> {
+    - id : String
+    - beneficiaryId : String
+    - sourceRib : String
+    - amount : BigDecimal
+    - description : String
+    - date : Instant
+    - type : TransferType
+    - status : TransferStatus
+  }
+
+  enum TransferType {
+    NORMAL
+    INSTANT
+  }
+
+  enum TransferStatus {
+    PENDING
+    EXECUTED
+    REJECTED
+    CANCELED
+  }
+
+  class CreateTransferCommand <<Command>>
+  class UpdateTransferStatusCommand <<Command>>
+  class TransferCreatedEvent <<Event>>
+  class TransferStatusUpdatedEvent <<Event>>
+  TransferAggregate ..> CreateTransferCommand : handles
+  TransferAggregate ..> UpdateTransferStatusCommand : handles
+  TransferAggregate ..> TransferCreatedEvent : applies
+  TransferAggregate ..> TransferStatusUpdatedEvent : applies
+  TransferCreatedEvent ..> Transfer : projects
+  TransferStatusUpdatedEvent ..> Transfer : updates
+  Transfer --> TransferType
+  Transfer --> TransferStatus
+}
+
+Transfer "0..*" ..> "1" Beneficiary : beneficiaryId (référence logique inter-services)
+note on link
+  Pas de clé étrangère JPA entre
+  bases appartenant à des microservices distincts
+end note
+@enduml

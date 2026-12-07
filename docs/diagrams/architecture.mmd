@@ -1,0 +1,22 @@
+flowchart TB
+    UI["Frontend Angular / React (à développer)"] -->|HTTPS / REST| GW["gateway-service<br/>Spring Cloud Gateway réactif"]
+    GW -->|Routes découvertes| BENEF["beneficiary-service<br/>CQRS + Event Sourcing"]
+    GW -->|Routes découvertes| TRANS["transfer-service<br/>CQRS + Event Sourcing"]
+    GW -->|API conversationnelle| CHAT["chat-bot-service<br/>Spring AI + MCP Client"]
+    CHAT -.->|MCP, outils de lecture seulement| BENEF
+    CHAT -.->|MCP, outils de lecture seulement| TRANS
+    BENEF <-->|Commands + Events + Queries, gRPC| AXON["Axon Server<br/>Message Routing + Event Store"]
+    TRANS <-->|Commands + Events + Queries, gRPC| AXON
+    BENEF -->|Projections JPA| BDB[("Base bénéficiaires<br/>H2 / PostgreSQL")]
+    TRANS -->|Projections JPA| TDB[("Base virements<br/>H2 / PostgreSQL")]
+    GW -.->|Service discovery| EUREKA["discovery-service<br/>Eureka"]
+    BENEF -.-> EUREKA
+    TRANS -.-> EUREKA
+    CHAT -.-> EUREKA
+    BENEF -.-> CFG["config-service<br/>Spring Cloud Config"]
+    TRANS -.-> CFG
+    CHAT -.-> CFG
+    GW -.-> CFG
+    KEY["Keycloak (option Q9)<br/>OIDC / JWT / RBAC"] -.->|Solution de sécurité proposée| GW
+    KEY -.-> BENEF
+    KEY -.-> TRANS
