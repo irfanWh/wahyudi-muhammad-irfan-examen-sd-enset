@@ -3,6 +3,7 @@ import { CheckCircle2, X, AlertCircle } from 'lucide-react';
 import { Sidebar, Topbar } from './components/Shell';
 import { ErrorBanner } from './components/UI';
 import { bankApi, waitForProjection } from './lib/api';
+import { canOperate, signOut, signedInName, isIdentityEnabled } from './auth/keycloak.js';
 import { useBankData } from './hooks/useBankData';
 import Dashboard from './pages/Dashboard';
 import Beneficiaries, { BeneficiaryDialog } from './pages/Beneficiaries';
@@ -52,16 +53,22 @@ export default function App() {
     notify(visible ? 'Statut du virement mis à jour.' : 'Changement accepté, actualisation des données en cours.');
   };
 
-  const openNewTransfer = () => { setMenuOpen(false); setTransferDialog(true); };
-  const openNewBeneficiary = () => { setMenuOpen(false); setBeneficiaryDialog(true); };
+  const requireOperator = () => {
+    if (canOperate()) return true;
+    notify('Accès réservé aux comptes OPERATOR.', 'error');
+    return false;
+  };
+  const openNewTransfer = () => { setMenuOpen(false); if (requireOperator()) setTransferDialog(true); };
+  const openNewBeneficiary = () => { setMenuOpen(false); if (requireOperator()) setBeneficiaryDialog(true); };
 
   return (
     <div className="app-shell">
       <Sidebar page={page} setPage={setPage} mobileOpen={menuOpen} setMobileOpen={setMenuOpen}
-        onNewTransfer={openNewTransfer} />
+        onNewTransfer={openNewTransfer} canWrite={canOperate()} />
       <div className="workspace">
         <Topbar page={page} mobileMenu={() => setMenuOpen(true)}
-          onNewTransfer={openNewTransfer} online={!error && !loading} loading={loading} />
+          onNewTransfer={openNewTransfer} online={!error && !loading} loading={loading}
+          canWrite={canOperate()} username={signedInName()} onLogout={isIdentityEnabled() ? signOut : null} />
         <main id="main-content">
           {error && <div className="global-error"><ErrorBanner message={error} onRetry={refresh} /></div>}
           {page === 'dashboard' && <Dashboard beneficiaries={beneficiaries} transfers={transfers}

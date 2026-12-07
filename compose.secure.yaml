@@ -1,0 +1,81 @@
+# Security overlay. Supply secret file: --env-file .env.security.local
+# Keycloak is a local DEV identity provider; never expose this demo publicly.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    restart: unless-stopped
+    networks:
+      - banking
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Create .env.security.local using scripts/setup-security-local.sh}
+      KC_HOSTNAME: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=65"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8090}:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./security/keycloak/realm-enset-banking.json:/opt/keycloak/data/import/realm-enset-banking.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      start_period: 90s
+      interval: 12s
+      timeout: 8s
+      retries: 20
+
+  beneficiary-service:
+    environment:
+      BANKING_SECURITY_ENABLED: "true"
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:?Missing secret; run setup-security-local.sh}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}/realms/enset-banking"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: "http://keycloak:8080/realms/enset-banking/protocol/openid-connect/certs"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+
+  transfer-service:
+    environment:
+      BANKING_SECURITY_ENABLED: "true"
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:?Missing secret; run setup-security-local.sh}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}/realms/enset-banking"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: "http://keycloak:8080/realms/enset-banking/protocol/openid-connect/certs"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+
+  chat-bot-service:
+    environment:
+      BANKING_SECURITY_ENABLED: "true"
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:?Missing secret; run setup-security-local.sh}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}/realms/enset-banking"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: "http://keycloak:8080/realms/enset-banking/protocol/openid-connect/certs"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
+
+  gateway-service:
+    environment:
+      BANKING_SECURITY_ENABLED: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}/realms/enset-banking"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: "http://keycloak:8080/realms/enset-banking/protocol/openid-connect/certs"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  frontend:
+    build:
+      args:
+        VITE_AUTH_ENABLED: "true"
+        VITE_KEYCLOAK_URL: "http://127.0.0.1:${KEYCLOAK_PORT:-8090}"
+
+volumes:
+  keycloak-data:

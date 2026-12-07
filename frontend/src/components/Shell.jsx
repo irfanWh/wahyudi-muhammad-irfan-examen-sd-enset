@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   ArrowLeftRight, Bell, ChevronRight, CircleHelp, Command, CreditCard, LayoutDashboard,
-  Menu, MessageCircle, Plus, ShieldCheck, Sparkles, UsersRound, X,
+  Menu, MessageCircle, Plus, ShieldCheck, Sparkles, UsersRound, X, LogOut,
 } from 'lucide-react';
 import { Button } from './UI';
 
@@ -12,7 +12,7 @@ export const NAV_ITEMS = [
   { id: 'assistant', label: 'Assistant IA', icon: MessageCircle },
 ];
 
-export function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onNewTransfer }) {
+export function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onNewTransfer, canWrite = true }) {
   const navigate = (id) => { setPage(id); setMobileOpen(false); };
   return (
     <>
@@ -43,10 +43,10 @@ export function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onNewTransfe
             </button>
           ))}
           <p className="sidebar__label sidebar__label--second">RACCOURCIS</p>
-          <button className="sidebar__item" onClick={() => { setMobileOpen(false); onNewTransfer(); }}>
+          {canWrite && <button className="sidebar__item" onClick={() => { setMobileOpen(false); onNewTransfer(); }}>
             <Plus size={19} strokeWidth={1.8} />
             <span>Nouveau virement</span>
-          </button>
+          </button>}
         </nav>
 
         <div className="sidebar__bottom">
@@ -63,7 +63,7 @@ export function Sidebar({ page, setPage, mobileOpen, setMobileOpen, onNewTransfe
   );
 }
 
-export function Topbar({ page, mobileMenu, onNewTransfer, online, loading }) {
+export function Topbar({ page, mobileMenu, onNewTransfer, online, loading, canWrite = true, username = 'Démo', onLogout }) {
   const current = NAV_ITEMS.find((x) => x.id === page);
   const Icon = current?.icon || LayoutDashboard;
   return (
@@ -81,8 +81,9 @@ export function Topbar({ page, mobileMenu, onNewTransfer, online, loading }) {
           <span className="connectivity__dot" />
           <span>{loading ? 'Connexion…' : online ? 'Services connectés' : 'Services indisponibles'}</span>
         </span>
-        <button className="topbar__new" type="button" onClick={onNewTransfer}><Plus size={17} /><span>Nouveau virement</span></button>
-        <div className="topbar__avatar" aria-label="Compte de démonstration">NB</div>
+        {canWrite && <button className="topbar__new" type="button" onClick={onNewTransfer}><Plus size={17} /><span>Nouveau virement</span></button>}
+        <div className="topbar__avatar" title={username} aria-label={`Compte de ${username}`}>{username.slice(0, 2).toUpperCase()}</div>
+        {onLogout && <button className="icon-button" type="button" aria-label="Se déconnecter" title="Déconnexion sécurisée" onClick={onLogout}><LogOut size={19}/></button>}
       </div>
     </header>
   );

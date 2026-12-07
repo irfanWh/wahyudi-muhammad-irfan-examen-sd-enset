@@ -77,11 +77,41 @@ jobs:
           export CHROME_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$CHROME_EXECUTABLE_PATH"
           node frontend/e2e/full-flow.mjs
+      - name: Prepare ephemeral security credentials
+        run: |
+          umask 077
+          {
+            printf 'KEYCLOAK_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+            printf 'MCP_SERVICE_KEY=%s\n' "$(openssl rand -hex 32)"
+          } > .env.security.local
+      - name: Build authenticated frontend for Keycloak
+        run: docker compose --env-file .env.security.local -f compose.yaml -f compose.secure.yaml build frontend
+      - name: Start authenticated stack (JWT and internal MCP key)
+        run: docker compose --env-file .env.security.local -f compose.yaml -f compose.secure.yaml up -d --no-build --wait --wait-timeout 600
+      - name: Verify anonymous access is denied
+        env:
+          SECURE_BASE_URL: http://127.0.0.1:5173
+        run: python3 scripts/smoke_security.py
+      - name: Create temporary Keycloak test users
+        run: python3 scripts/provision-demo-identities.py
+      - name: Verify VIEWER and OPERATOR privileges in Chrome
+        env:
+          SECURE_UI_URL: http://127.0.0.1:5173
+        run: |
+          export CHROME_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$CHROME_EXECUTABLE_PATH"
+          node frontend/e2e/security-flow.mjs
       - name: Service diagnostics on failure
         if: failure()
         run: |
           docker compose -f compose.yaml ps -a
-          docker compose -f compose.yaml logs --no-color --tail=100
-      - name: Stop containers (preserve the CI runner only)
+          docker compose -f compose.yaml logs --no-color --tail=70
+      - name: Stop containers and clean ephemeral secrets
         if: always()
-        run: docker compose -f compose.yaml down --remove-orphans
+        run: |
+          if test -f .env.security.local; then
+            docker compose --env-file .env.security.local -f compose.yaml -f compose.secure.yaml down --remove-orphans
+          else
+            docker compose -f compose.yaml down --remove-orphans
+          fi
+          rm -f .env.security.local .env.security-demo.local

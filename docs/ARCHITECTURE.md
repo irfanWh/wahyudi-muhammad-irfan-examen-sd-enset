@@ -18,7 +18,7 @@ POC bancaire accessible depuis navigateur/mobile : gestion des bénéficiaires (
 | transfer-service | Agrégat CQRS/ES, commande de création et de statut, projections | Axon (gRPC 8124), H2/PostgreSQL dédié à la lecture |
 | chat-bot-service | Spring AI, LLM, MCP Client, API chat | MCP vers **outils de lecture** des services métier |
 | Axon Server (conteneur Compose, étape 8) | Distribution des messages Axon et Event Store | Interface 8024, gRPC interne 8124 |
-| Service d'identité (proposition Q9) | Authentification OIDC/OAuth2 et RBAC | Keycloak, à discuter en étape 9 |
+| Service d'identité (étape 9) | OAuth2/OIDC, PKCE, JWT et RBAC VIEWER/OPERATOR | Keycloak en conteneur, overlay sécurisé |
 
 Le répertoire `frontend/` contient maintenant l'application React/Vite active ; l'ancien squelette Spring généré par IntelliJ est conservé, mais n'appartient pas au réacteur Maven. Le dépôt `config-repo/native/` contient les propriétés Spring Cloud Config.
 
@@ -68,7 +68,7 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 - **H2** pour accélérer le POC (PostgreSQL peut être substitué). Chaque service métier conserve sa projection dans sa DB à lui.
 - **React 19 + Vite 7** : frontend implémenté à l'étape 7, avec CSS responsive, tests React/Vitest et parcours Chrome/Playwright via Gateway.
 - **Docker Compose** : images Java multi-stage, NGINX pour React, huit services incluant Axon Server, volumes H2 et Axon, GitHub Actions CI (étape 8).
-- **Keycloak** proposé pour Q9, pas une exigence d'installation dans la phase architecture.
+- **Keycloak** intégré à l'étape 9 dans `compose.secure.yaml`, avec contrôles JWT à Gateway et au niveau des microservices, rôles VIEWER/OPERATOR et clé d'authentification interne MCP.
 - Les schémas `docs/diagrams/architecture.mmd` et `docs/diagrams/domain-model.puml` sont **des sources éditables**, non des images finales. Ils devront être comparés aux classes Java et aux routes réalisées.
 
 ## Vérifications à produire ultérieurement
@@ -89,4 +89,4 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 - Étape 6 : Eureka + Config Server native + Gateway WebFlux, routes métier et tests de découverte/routage, implémenté.
 - Étape 7 : frontend React Nova Banking, parcours bénéficiaire/virement/chatbot, intégration Gateway et tests navigateur/mobile, implémenté.
 - Étape 8 : Dockerfiles, Compose (Axon Server partagé, volumes), reverse proxy NGINX, GitHub Actions et script de smoke test, implémenté.
-- Étape 9 : authentification, autorisations et communications sécurisées restent à réaliser.
+- Étape 9 : Keycloak OIDC/PKCE, JWT signé, RBAC, double contrôle Gateway/services et protection MCP interservices, implémenté et validé en Docker local. TLS et isolation des données par utilisateur restent des limites documentées.

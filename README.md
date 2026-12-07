@@ -32,9 +32,9 @@ Depuis la racine :
 ./mvnw test
 ```
 
-Les étapes 3 à 8 sont implémentées : services métier CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway, Config Server, frontend React et infrastructure Docker/CI.
+Les étapes 3 à 9 sont implémentées : services métier CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway, Config Server, frontend React, infrastructure Docker/CI et sécurité OAuth2/Keycloak/JWT (mode Compose sécurisé).
 
-Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` (microservices), `docs/STEP-7-FRONTEND.md` (React) et **`docs/STEP-8-DEVOPS.md`** (Docker/CI). Les captures UI sont dans `docs/screenshots/step7-*.png`. La sécurité (étape 9) reste à traiter.
+Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` (microservices), `docs/STEP-7-FRONTEND.md` (React), `docs/STEP-8-DEVOPS.md` (Docker/CI) et **`docs/STEP-9-SECURITY.md`** (Keycloak/JWT/RBAC/MCP). Les captures de preuves sont dans `docs/screenshots/step7-*.png`, `step8-*.png` et `step9-*.png`.
 
 ### Lancement Docker (étape 8)
 
@@ -52,3 +52,26 @@ Interface : `http://127.0.0.1:5173/` ; dashboard Axon Server : `http://127.0.0.1
 - Remplir la Google Sheet prévue par le professeur
 - Inclure dans le rapport PDF les preuves et captures de tests
 - Ne jamais pousser de secrets, tokens, mots de passe ou fichiers `.env`
+
+## Mode sécurisé — étape 9 (Keycloak + OAuth2)
+
+Le mode Compose de base reste réservé aux tests de démonstration antérieurs
+sans authentification. Pour **activer réellement la sécurité** :
+
+```bash
+bash scripts/deploy-secure-local.sh
+python3 scripts/provision-demo-identities.py
+```
+
+Ouvrir **http://127.0.0.1:5180/** pour utiliser l'interface sécurisée.
+Les deux comptes `VIEWER` (lecture) et `OPERATOR` (lecture/écriture)
+ont des identifiants aléatoires enregistrés uniquement sur ce Mac dans
+`.env.security-demo.local`, ignoré par Git. Les secrets de l'instance Keycloak
+et les clés MCP sont dans `.env.security.local`, également ignoré par Git.
+
+La procédure et les résultats des tests se trouvent dans
+**`docs/STEP-9-SECURITY.md`**. Arrêt sans suppression des volumes :
+`bash scripts/stop-secure-local.sh`.
+
+**Limite :** POC mono-tenant, sans HTTPS public ni isolation des données par
+utilisateur. N'utiliser ni comptes ni informations bancaires réels.

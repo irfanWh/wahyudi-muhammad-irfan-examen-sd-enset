@@ -1,3 +1,5 @@
+import { accessToken } from '../auth/keycloak.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 export class ApiError extends Error {
@@ -9,11 +11,12 @@ export class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
+  const token = await accessToken();
   let response;
   try {
     response = await fetch(path, {
       ...options,
-      headers: { ...JSON_HEADERS, ...options.headers },
+      headers: { ...JSON_HEADERS, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
     });
   } catch {
     throw new ApiError(
@@ -33,7 +36,11 @@ async function request(path, options = {}) {
     const backendMessage = payload && typeof payload === 'object'
       ? (payload.error || payload.message || payload.detail)
       : null;
-    const fallback = response.status === 503
+    const fallback = response.status === 401
+      ? 'Session non authentifiée ou expirée. Reconnectez-vous via Keycloak.'
+      : response.status === 403
+        ? 'Accès refusé : rôle OPERATOR requis pour modifier les données.'
+        : response.status === 503
       ? 'Service temporairement indisponible. Vérifiez la connexion à Gateway et à ses microservices.'
       : response.status === 404
         ? 'Élément introuvable.'

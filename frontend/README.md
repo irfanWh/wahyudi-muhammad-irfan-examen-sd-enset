@@ -71,8 +71,8 @@ Ces captures sont de la **démonstration avec données synthétiques**, pas de v
 
 ## Sécurité / limites
 
-- N'utilise **jamais** une clé OpenAI dans Vite/React : elle reste côté `chat-bot-service/.env.local` (fichier Git-ignoré).
-- L'authentification et les permissions ne sont pas encore en place (étape 9). Ne pas exposer cette application POC à Internet et ne pas utiliser de vraies coordonnées bancaires.
+- N'utilise **jamais** une clé OpenAI dans Vite/React : elle reste côté `chat-bot-service/.env.local` (fichier Git-ignoré). Les jetons OIDC sont gardés en mémoire et ajoutés à chaque requête via l'API frontend.
+- L'authentification Keycloak et les permissions VIEWER/OPERATOR sont disponibles avec l'overlay sécurisé de l'étape 9 (`VITE_AUTH_ENABLED=true` au build). Le lancement Vite classique reste un mode de développement sans login. Ne pas exposer le POC à Internet ni utiliser de vraies coordonnées bancaires.
 - Le backend applique les règles métier ; les validations frontend améliorent seulement l'UX et ne remplacent pas les contrôles de l'agrégat Axon.
 - Les projections CQRS sont asynchrones : l'interface attend brièvement la mise à jour après les commandes, puis actualise les listes.
 - Si l'API OpenAI n'est pas activée, le chatbot ne fabrique pas de réponse et indique le problème.
