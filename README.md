@@ -32,7 +32,9 @@ Depuis la racine :
 ./mvnw test
 ```
 
-Les modules ne contiennent à ce stade que le squelette Spring Boot créé lors du setup. Les fonctionnalités métier seront développées dans les étapes suivantes.
+Les étapes 3 à 6 sont implémentées : gestion des bénéficiaires et virements avec CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway et Config Server.
+
+Documentation de démarrage et configuration centralisée : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md`. Les configurations natives sont dans `config-repo/native/`. Le frontend, les conteneurs Docker et la sécurité seront traités aux prochaines étapes.
 
 ## Consignes de remise
 

@@ -1,6 +1,6 @@
 # Architecture technique — Examen Systèmes Distribués Agentiques
 
-> **Version provisoire (étape 2).** Ces choix préparent l'implémentation, mais les diagrammes définitifs (images) seront produits après stabilisation des classes et du déploiement. Ce document ne décrit pas des fonctionnalités déjà implémentées.
+> **Architecture évolutive (étapes 2 à 6).** Les schémas source restent provisoires; les images définitives seront générées après stabilisation des classes et du déploiement. Voir `STEP-6-DISCOVERY-GATEWAY-CONFIG.md` pour le fonctionnement actuel de l'infrastructure.
 
 ## Objectif et périmètre
 
@@ -27,7 +27,7 @@ Les dossiers `frontend/`, `config-repo/` et `docs/` possèdent actuellement des 
 1. Frontend -> Gateway -> REST command controller du service concerné.
 2. `CommandGateway.send(...)` -> `@CommandHandler` dans l'agrégat (décision métier).
 3. Si la commande est valide, `AggregateLifecycle.apply(Event)`.
-4. Axon Server conserve l'événement dans son Event Store; l'agrégat applique `@EventSourcingHandler`.
+4. L'Event Store Axon conserve l'événement (actuellement JPA/H2 dans chaque service; serveur Axon partagé prévu pour le déploiement) ; l'agrégat applique `@EventSourcingHandler`.
 5. Un processeur d'événements `@EventHandler` matérialise la projection dans la DB de **son** service.
 6. Les handlers de lecture interrogent uniquement ces projections. Mise à jour éventuellement différée (eventual consistency).
 
@@ -42,7 +42,7 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 - `beneficiary-service` possède le modèle de bénéficiaire, son agrégat, ses événements et sa projection.
 - `transfer-service` possède le modèle de virement, son agrégat, ses événements et sa projection.
 - Le champ `beneficiaryId` est une **référence logique inter-services**, pas une relation JPA `@ManyToOne` entre deux bases indépendantes.
-- Les événements Axon Server sont la source de vérité; les tables JPA côté lecture peuvent être reconstruites par projection.
+- Les événements dans l'Event Store Axon (JPA/H2 local aujourd'hui) constituent la source de vérité; les tables JPA côté lecture peuvent être reconstruites par projection. La migration vers Axon Server reste à faire.
 - Ne pas partager la base de lecture des deux microservices ni accéder directement à leurs tables depuis le chatbot.
 - Axon Server suffit pour les événements de cette épreuve : Kafka n'est pas requis.
 
@@ -64,7 +64,7 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 
 ## Choix provisoires et risques
 
-- **Java 21** ; versions Spring Boot/Cloud/AI/Axon à vérifier ensemble avant d'ajouter les starters : le squelette actuel utilise Spring Boot 4.2.0, et les POM sont encore minimalistes.
+- **Java 21**, **Spring Boot 4.2.0**, **Spring Cloud 2026.0.0**, **Spring AI 2.1.0**, **Axon Framework 4.13.0**; compatibilité vérifiée par la compilation et les tests Maven.
 - **H2** pour accélérer le POC (PostgreSQL peut être substitué). Chaque service métier conserve sa projection dans sa DB à lui.
 - **Angular** envisagé pour profiter du TP du professeur; React reste acceptable.
 - **Docker Compose** pour le démarrage des services et d'Axon Server; CI GitHub Actions à l'étape DevOps.
@@ -83,4 +83,8 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 
 - Étape 1 : structure Maven multi-modules établie et tests du squelette réussis.
 - Étape 2 : conception technique et modèle global **documentés à titre provisoire**.
-- Étapes 3 à 9 : pas encore implémentées.
+- Étape 3 : beneficiary-service CQRS/Event Sourcing, validation de RIB et tests, implémenté.
+- Étape 4 : transfer-service CQRS/Event Sourcing, contrôles métier et tests des transitions, implémenté.
+- Étape 5 : chatbot Spring AI et cinq outils MCP en lecture seule, intégré sans appel OpenAI réel (clé à saisir localement).
+- Étape 6 : Eureka + Config Server native + Gateway WebFlux, routes métier et tests de découverte/routage, implémenté.
+- Étapes 7 à 9 : frontend, DevOps et sécurité restent à réaliser.
