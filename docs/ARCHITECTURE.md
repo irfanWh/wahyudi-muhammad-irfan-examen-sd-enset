@@ -1,6 +1,6 @@
 # Architecture technique — Examen Systèmes Distribués Agentiques
 
-> **Architecture évolutive (étapes 2 à 6).** Les schémas source restent provisoires; les images définitives seront générées après stabilisation des classes et du déploiement. Voir `STEP-6-DISCOVERY-GATEWAY-CONFIG.md` pour le fonctionnement actuel de l'infrastructure.
+> **Architecture évolutive (étapes 2 à 7).** Les schémas source restent provisoires ; les images définitives seront générées après stabilisation des classes et du déploiement. Voir `STEP-6-DISCOVERY-GATEWAY-CONFIG.md` pour l'infrastructure et `STEP-7-FRONTEND.md` pour l'interface React.
 
 ## Objectif et périmètre
 
@@ -10,7 +10,7 @@ POC bancaire accessible depuis navigateur/mobile : gestion des bénéficiaires (
 
 | Composant | Rôle | Stockage / protocole |
 |---|---|---|
-| frontend (Angular, à développer) | Formulaires et consultation, chatbot | HTTP(S) vers Gateway |
+| frontend (React + Vite, implémenté) | Tableau de bord, formulaires, consultation, assistant IA | HTTP(S) vers Gateway |
 | gateway-service | Routage réactif des API | Spring Cloud Gateway, discovery |
 | discovery-service | Enregistrement et découverte des instances | Eureka Server |
 | config-service | Configuration centralisée | Spring Cloud Config Server; config-repo |
@@ -20,7 +20,7 @@ POC bancaire accessible depuis navigateur/mobile : gestion des bénéficiaires (
 | Axon Server (externe) | Distribution des messages Axon et Event Store | Interface 8024, gRPC 8124 |
 | Service d'identité (proposition Q9) | Authentification OIDC/OAuth2 et RBAC | Keycloak, à discuter en étape 9 |
 
-Les dossiers `frontend/`, `config-repo/` et `docs/` possèdent actuellement des squelettes Spring générés par IntelliJ; ils ne sont **pas** des modules du Maven reactor. Aucun frontend Angular/React n'est encore implémenté.
+Le répertoire `frontend/` contient maintenant l'application React/Vite active ; l'ancien squelette Spring généré par IntelliJ est conservé, mais n'appartient pas au réacteur Maven. Le dépôt `config-repo/native/` contient les propriétés Spring Cloud Config.
 
 ## Parcours côté commande
 
@@ -66,7 +66,7 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 
 - **Java 21**, **Spring Boot 4.2.0**, **Spring Cloud 2026.0.0**, **Spring AI 2.1.0**, **Axon Framework 4.13.0**; compatibilité vérifiée par la compilation et les tests Maven.
 - **H2** pour accélérer le POC (PostgreSQL peut être substitué). Chaque service métier conserve sa projection dans sa DB à lui.
-- **Angular** envisagé pour profiter du TP du professeur; React reste acceptable.
+- **React 19 + Vite 7** : frontend implémenté à l'étape 7, avec CSS responsive, tests React/Vitest et parcours Chrome/Playwright via Gateway.
 - **Docker Compose** pour le démarrage des services et d'Axon Server; CI GitHub Actions à l'étape DevOps.
 - **Keycloak** proposé pour Q9, pas une exigence d'installation dans la phase architecture.
 - Les schémas `docs/diagrams/architecture.mmd` et `docs/diagrams/domain-model.puml` sont **des sources éditables**, non des images finales. Ils devront être comparés aux classes Java et aux routes réalisées.
@@ -87,4 +87,5 @@ Chatbot -> MCP Client -> MCP Server/outils de consultation des services métier 
 - Étape 4 : transfer-service CQRS/Event Sourcing, contrôles métier et tests des transitions, implémenté.
 - Étape 5 : chatbot Spring AI et cinq outils MCP en lecture seule, intégré sans appel OpenAI réel (clé à saisir localement).
 - Étape 6 : Eureka + Config Server native + Gateway WebFlux, routes métier et tests de découverte/routage, implémenté.
-- Étapes 7 à 9 : frontend, DevOps et sécurité restent à réaliser.
+- Étape 7 : frontend React Nova Banking, parcours bénéficiaire/virement/chatbot, intégration Gateway et tests navigateur/mobile, implémenté.
+- Étapes 8 et 9 : DevOps et sécurité restent à réaliser.

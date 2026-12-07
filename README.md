@@ -13,7 +13,7 @@ Le `pom.xml` racine est un agrégateur Maven (`packaging=pom`) et déclare six m
 - `gateway-service` — API Gateway réactive
 - `config-service` — configuration centralisée
 
-Les répertoires `frontend/`, `config-repo/` et `docs/` sont conservés pour les étapes ultérieures ; leurs applications Spring Boot générées automatiquement ne sont pas incluses dans le reactor Maven.
+Le répertoire `frontend/` contient désormais l’application **React/Vite Nova Banking** (étape 7), en plus de son ancien squelette Spring généré et conservé. Le frontend n’est pas un module du réacteur Maven. `config-repo/native/` contient les configurations centralisées.
 
 ## Pré-requis
 
@@ -32,9 +32,9 @@ Depuis la racine :
 ./mvnw test
 ```
 
-Les étapes 3 à 6 sont implémentées : gestion des bénéficiaires et virements avec CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway et Config Server.
+Les étapes 3 à 7 sont implémentées : services métier CQRS/Event Sourcing, assistant Spring AI/MCP en lecture seule, Eureka, Gateway, Config Server et interface React responsive.
 
-Documentation de démarrage et configuration centralisée : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md`. Les configurations natives sont dans `config-repo/native/`. Le frontend, les conteneurs Docker et la sécurité seront traités aux prochaines étapes.
+Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` pour les microservices et `docs/STEP-7-FRONTEND.md` + `frontend/README.md` pour React. Les captures UX sont dans `docs/screenshots/step7-*.png`. Il reste les conteneurs/CI (étape 8) et la sécurité (étape 9).
 
 ## Consignes de remise
 

@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# React/Vite frontend outputs
+/node_modules/
+/dist/
+/coverage/
+.env
+.env.*
+!.env.example
+*.log
