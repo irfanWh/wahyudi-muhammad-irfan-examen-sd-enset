@@ -31,3 +31,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+**/secrets/
+*.pem
+*.key
+
+# OS and frontend dependencies
+.DS_Store
+**/node_modules/
+**/dist/
