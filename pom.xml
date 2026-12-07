@@ -29,10 +29,16 @@
         <java.version>21</java.version>
         <spring-cloud.version>2026.0.0</spring-cloud.version>
         <spring-ai.version>2.1.0</spring-ai.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <axon.version>4.13.0</axon.version>
     </properties>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>

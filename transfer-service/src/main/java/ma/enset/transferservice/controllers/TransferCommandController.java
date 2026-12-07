@@ -1,5 +1,6 @@
 package ma.enset.transferservice.controllers;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.Instant;
@@ -30,6 +31,7 @@ public class TransferCommandController {
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "201", description = "Création acceptée")
     public ResponseEntity<CreatedTransferResponse> create(
             @Valid @RequestBody CreateTransferRequest request) {
         String id = UUID.randomUUID().toString();

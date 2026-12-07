@@ -1,5 +1,6 @@
 package ma.enset.beneficiaryservice.controllers;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -23,6 +24,7 @@ public class BeneficiaryCommandController {
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "201", description = "Création acceptée")
     public ResponseEntity<CreatedBeneficiaryResponse> create(
             @Valid @RequestBody CreateBeneficiaryRequest request) {
         String id = UUID.randomUUID().toString();

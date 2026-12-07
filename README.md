@@ -36,6 +36,8 @@ Les étapes 3 à 9 sont implémentées : services métier CQRS/Event Sourcing, a
 
 Guides : `docs/STEP-6-DISCOVERY-GATEWAY-CONFIG.md` (microservices), `docs/STEP-7-FRONTEND.md` (React), `docs/STEP-8-DEVOPS.md` (Docker/CI) et **`docs/STEP-9-SECURITY.md`** (Keycloak/JWT/RBAC/MCP). Les captures de preuves sont dans `docs/screenshots/step7-*.png`, `step8-*.png` et `step9-*.png`.
 
+Les [tests API dans Swagger UI](docs/SWAGGER-API-TESTS.md) documentent les réponses HTTP capturées pour les trois services et les contrôles JWT.
+
 ### Lancement Docker (étape 8)
 
 ```bash
